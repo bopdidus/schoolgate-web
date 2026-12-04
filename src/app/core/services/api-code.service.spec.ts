@@ -35,6 +35,31 @@ describe('ApiCodeService', () => {
     );
   });
 
+  describe('explain', () => {
+    const failure = (status: number, code?: string) =>
+      new HttpErrorResponse({ status, error: code ? { code, data: null, error: { code, message: 'server text' } } : null });
+
+    it('gives the message of a code that names the reason', () => {
+      expect(service.explain(failure(409, 'ENROLLMENT_WINDOW_CLOSED'), 'X.FALLBACK')).toBeNull();
+      expect(service.explain(failure(400, 'ENROLLMENT_WINDOW_CLOSED'), 'X.FALLBACK')).toBe(
+        'The enrollment period is closed for this school',
+      );
+    });
+
+    it('keeps the screen message for a generic validation code or an unknown one', () => {
+      expect(service.explain(failure(400, 'VALIDATION_FAILED'), 'X.FALLBACK')).toBe('X.FALLBACK');
+      expect(service.explain(failure(422, 'UNPROCESSABLE'), 'X.FALLBACK')).toBe('X.FALLBACK');
+      expect(service.explain(failure(400, 'SOME_FUTURE_CODE'), 'X.FALLBACK')).toBe('X.FALLBACK');
+      expect(service.explain(failure(400), 'X.FALLBACK')).toBe('X.FALLBACK');
+    });
+
+    it('stays silent for what the error interceptor already reports', () => {
+      expect(service.explain(failure(403, 'FORBIDDEN'), 'X.FALLBACK')).toBeNull();
+      expect(service.explain(failure(500, 'INTERNAL_ERROR'), 'X.FALLBACK')).toBeNull();
+      expect(service.explain(new Error('offline'), 'X.FALLBACK')).toBeNull();
+    });
+  });
+
   it('returns null for an unknown code so callers can fall back', () => {
     expect(service.translateCode('SOME_FUTURE_CODE')).toBeNull();
   });

@@ -1,6 +1,5 @@
 import { Component, DestroyRef, inject, input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, interval, Subscription } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
@@ -22,6 +21,7 @@ import {
 } from '../../schools/school.model';
 import { NotificationService } from '../../core/services/notification.service';
 import { AbilityService } from '../../core/services/ability.service';
+import { ApiCodeService } from '../../core/services/api-code.service';
 import { LocaleDatePipe } from '../../shared/pipes/locale-date.pipe';
 import { normalizeCameroonMobile } from '../payment-settings-panel/payment-settings-panel.component';
 
@@ -67,6 +67,7 @@ export class PaymentChannelsPanelComponent implements OnInit {
   private readonly schoolService = inject(SchoolService);
   private readonly notification = inject(NotificationService);
   private readonly abilities = inject(AbilityService);
+  private readonly apiCodes = inject(ApiCodeService);
 
   readonly documentTypes = KYC_DOCUMENT_TYPES;
   readonly loading = signal(true);
@@ -108,9 +109,9 @@ export class PaymentChannelsPanelComponent implements OnInit {
     return this.abilities.can('update', 'School', { schoolId: this.schoolId() });
   }
 
-  /** Only a platform admin holds the unscoped rule. */
+  /** Only a platform admin may update every school. */
   isPlatformAdmin(): boolean {
-    return this.abilities.can('update', 'School');
+    return this.abilities.canOnAll('update', 'School');
   }
 
   documentsOfType(type: KycDocumentType): KycDocument[] {
@@ -182,9 +183,8 @@ export class PaymentChannelsPanelComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.busy.set(null);
-        if (err instanceof HttpErrorResponse && (err.status === 400 || err.status === 422)) {
-          this.notification.error('PAYMENT_CHANNELS.UPLOAD_ERROR');
-        }
+        const message = this.apiCodes.explain(err, 'PAYMENT_CHANNELS.UPLOAD_ERROR');
+        if (message) this.notification.error(message);
       },
     });
   }
@@ -228,9 +228,10 @@ export class PaymentChannelsPanelComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.busy.set(null);
-        if (err instanceof HttpErrorResponse && err.status >= 400 && err.status < 500 && err.status !== 403) {
-          this.notification.error('PAYMENT_CHANNELS.ACTION_ERROR');
-        }
+        // The reason the API gives (wrong status, missing documents...); the
+        // error interceptor reports the other statuses (403, 404, 409, 5xx).
+        const message = this.apiCodes.explain(err, 'PAYMENT_CHANNELS.ACTION_ERROR');
+        if (message) this.notification.error(message);
       },
     });
   }

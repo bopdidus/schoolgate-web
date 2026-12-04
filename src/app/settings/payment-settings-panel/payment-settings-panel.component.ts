@@ -1,6 +1,5 @@
 import { Component, inject, input, output, OnInit, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   AbstractControl,
   FormBuilder,
@@ -23,6 +22,7 @@ import { SchoolService } from '../../schools/school.service';
 import { OperatorChannelMode, PaymentSettings } from '../../schools/school.model';
 import { NotificationService } from '../../core/services/notification.service';
 import { AbilityService } from '../../core/services/ability.service';
+import { ApiCodeService } from '../../core/services/api-code.service';
 
 /** Same normalization as the API: drop spaces/dashes/dots and the +237 prefix. */
 export function normalizeCameroonMobile(raw: string): string {
@@ -116,6 +116,7 @@ export class PaymentSettingsPanelComponent implements OnInit {
   private readonly schoolService = inject(SchoolService);
   private readonly notification = inject(NotificationService);
   private readonly abilities = inject(AbilityService);
+  private readonly apiCodes = inject(ApiCodeService);
 
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -287,9 +288,8 @@ export class PaymentSettingsPanelComponent implements OnInit {
         error: (err: unknown) => {
           this.saving.set(false);
           // The error interceptor already reports 403/5xx; a 400 is ours to explain.
-          if (err instanceof HttpErrorResponse && (err.status === 400 || err.status === 422)) {
-            this.notification.error('SETTINGS.PAYMENT_SAVE_ERROR');
-          }
+          const message = this.apiCodes.explain(err, 'SETTINGS.PAYMENT_SAVE_ERROR');
+          if (message) this.notification.error(message);
         },
       });
   }

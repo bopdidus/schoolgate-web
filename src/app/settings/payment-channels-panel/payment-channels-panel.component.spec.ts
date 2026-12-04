@@ -43,15 +43,18 @@ describe('PaymentChannelsPanelComponent', () => {
     schoolService.reviewPaymentChannel.and.returnValue(of({ ...DRAFT, status: 'approved' }));
     schoolService.startPaymentChannelTest.and.returnValue(of({ ...DRAFT, status: 'approved', testStatus: 'failed' }));
 
-    const can = (_action: string, _subject: string, scope?: unknown): boolean =>
-      role === 'admin' || (role === 'school_admin' && scope !== undefined);
+    // As the real service answers: an unscoped check passes for anyone holding
+    // a rule on the subject, school-limited or not; only canOnAll singles out
+    // the platform admin.
+    const can = (): boolean => role === 'admin' || role === 'school_admin';
+    const canOnAll = (): boolean => role === 'admin';
 
     await TestBed.configureTestingModule({
       imports: [PaymentChannelsPanelComponent],
       providers: [
         ...provideTestDefaults(),
         { provide: SchoolService, useValue: schoolService },
-        { provide: AbilityService, useValue: { can } },
+        { provide: AbilityService, useValue: { can, canOnAll } },
       ],
     }).compileComponents();
 

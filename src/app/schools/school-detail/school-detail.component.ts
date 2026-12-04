@@ -89,9 +89,9 @@ export class SchoolDetailComponent implements OnInit {
     return this.abilities.can('read', 'School', { schoolId });
   }
 
-  /** Only a platform admin holds the unscoped rule. */
+  /** Only a platform admin may update every school. */
   isPlatformAdmin(): boolean {
-    return this.abilities.can('update', 'School');
+    return this.abilities.canOnAll('update', 'School');
   }
 
   canEditSchool(schoolId: string): boolean {

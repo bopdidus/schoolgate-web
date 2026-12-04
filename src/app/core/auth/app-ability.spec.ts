@@ -75,4 +75,20 @@ describe('defineAbilityFor', () => {
     expect(defineAbilityFor(userWith('admin')).can('create', 'School')).toBe(true);
     expect(defineAbilityFor(userWith('school_admin', '2')).can('create', 'School')).toBe(false);
   });
+
+  // What AbilityService.canOnAll relies on: a school admin's rule on School
+  // carries a school condition, an admin's does not. A bare type check
+  // (can('update', 'School')) cannot tell them apart.
+  it('lets only an admin update every school', () => {
+    const unconditional = (ability: AppAbility): boolean => {
+      const rule = ability.relevantRuleFor('update', 'School');
+      return !!rule && !rule.inverted && !rule.conditions;
+    };
+    const schoolAdmin = defineAbilityFor(userWith('school_admin', '7'));
+
+    expect(schoolAdmin.can('update', 'School')).toBe(true);
+    expect(unconditional(schoolAdmin)).toBe(false);
+    expect(unconditional(defineAbilityFor(userWith('admin')))).toBe(true);
+    expect(unconditional(defineAbilityFor(userWith('school_editor', '7')))).toBe(false);
+  });
 });

@@ -37,6 +37,23 @@ export class ApiCodeService {
     );
   }
 
+  /**
+   * Message for a failed call the screen explains itself (400/422, which the
+   * error interceptor leaves silent). A code that names the reason
+   * (INVALID_STATUS, MISSING_DOCUMENTS...) gives its own text; a generic
+   * validation code says nothing useful, so the screen's `fallbackKey` is
+   * used instead. Returns null for the statuses the interceptor already reports.
+   */
+  explain(error: unknown, fallbackKey: string): string | null {
+    if (!(error instanceof HttpErrorResponse) || (error.status !== 400 && error.status !== 422)) {
+      return null;
+    }
+    const body = error.error as { code?: string; error?: { code?: string } } | null | undefined;
+    const code = body?.error?.code ?? body?.code;
+    const generic = !code || code === 'VALIDATION_FAILED' || code === 'UNPROCESSABLE';
+    return (generic ? null : this.translateCode(code)) ?? fallbackKey;
+  }
+
   /** Extracts and localizes the outcome carried by a failed HTTP response. */
   resolveHttpError(error: HttpErrorResponse): string | null {
     const body = error.error as
