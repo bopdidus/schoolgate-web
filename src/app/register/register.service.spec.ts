@@ -20,7 +20,15 @@ describe('RegisterService', () => {
     let result: SchoolRegistrationResult | undefined;
     service
       .register({
-        school: { name: ' Lycée de Test ', cityId: 1, system: 'francophone', address: '', phone: '', email: '  ' },
+        school: {
+          name: ' Lycée de Test ',
+          cityId: 1,
+          system: 'francophone',
+          cycles: ['nursery', 'primary'],
+          address: '',
+          phone: '',
+          email: '  ',
+        },
         admin: { firstName: 'Awa', lastName: 'Mbida', email: 'awa@lycee-test.cm', phone: '', password: 'Passw0rd!' },
       })
       .subscribe((r) => (result = r));
@@ -29,7 +37,7 @@ describe('RegisterService', () => {
     expect(req.request.method).toBe('POST');
     // What goes over the wire: JSON drops the fields left undefined.
     const sent = JSON.parse(JSON.stringify(req.request.body));
-    expect(sent.school).toEqual({ name: 'Lycée de Test', city_id: 1, system: 'francophone' });
+    expect(sent.school).toEqual({ name: 'Lycée de Test', city_id: 1, system: 'francophone', cycles: ['nursery', 'primary'] });
     expect(req.request.body.admin.password).toBe('Passw0rd!');
     req.flush({ code: 'OK', data: { school_id: 9, status: 'pending', admin_email: 'awa@lycee-test.cm' } });
 

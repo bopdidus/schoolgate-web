@@ -3,7 +3,7 @@ import { HttpContext } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { AuthService as OpenApiAuthService, RegisterRequestDto, SchoolRegistrationRequestDto } from '../api';
 import { SKIP_AUTH_REFRESH } from '../core/interceptors/http-context-tokens';
-import { SchoolSystem } from '../shared/models/common.model';
+import { Cycle, SchoolSystem } from '../shared/models/common.model';
 import { unwrapData } from '../core/utils/openapi-helpers';
 
 export interface SchoolRegistration {
@@ -11,6 +11,8 @@ export interface SchoolRegistration {
     name: string;
     cityId: number;
     system: SchoolSystem;
+    /** Cycles taught: at least one. */
+    cycles: Cycle[];
     address: string;
     phone: string;
     email: string;
@@ -51,6 +53,7 @@ export class RegisterService {
         name: data.school.name.trim(),
         city_id: data.school.cityId,
         system: data.school.system,
+        cycles: data.school.cycles,
         address: blankToUndefined(data.school.address),
         phone: blankToUndefined(data.school.phone),
         email: blankToUndefined(data.school.email),

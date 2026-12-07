@@ -2,13 +2,15 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ReferenceService, SchoolsService } from '../../api';
 import { pageToOffset, unwrapData } from '../../core/utils/openapi-helpers';
-import { AcceptedChannel, DocumentRequirement, ChannelMethod, LabelRef, ParentSchool } from '../domain/models';
+import { Cycle, isCycle } from '../../shared/models/common.model';
+import { AcceptedChannel, DocumentRequirement, ChannelMethod, LevelOption, ParentSchool } from '../domain/models';
 import { mapRequirement, mapSchool } from './parent-mappers';
 
 export interface SchoolSearch {
   q?: string;
   cityId?: number;
   levelCode?: string;
+  cycle?: Cycle;
   system?: 'francophone' | 'anglophone';
   page?: number;
   pageSize?: number;
@@ -28,7 +30,7 @@ export class ParentSchoolsService {
   search(s: SchoolSearch): Observable<SchoolPage> {
     const { limit, offset } = pageToOffset(s.page ?? 1, s.pageSize ?? 12);
     return this.schoolsApi
-      .schoolsGet(s.q?.trim() || undefined, undefined, s.cityId, s.levelCode || undefined, s.system, limit, offset)
+      .schoolsGet(s.q?.trim() || undefined, undefined, s.cityId, s.levelCode || undefined, s.cycle, s.system, limit, offset)
       .pipe(
         map((envelope) => ({
           items: (unwrapData(envelope) ?? []).map(mapSchool),
@@ -41,16 +43,23 @@ export class ParentSchoolsService {
     return this.schoolsApi.schoolsIdGet(+id).pipe(map((envelope) => mapSchool(unwrapData(envelope))));
   }
 
-  /** Class levels for the level filter (`/reference/levels`). */
-  levels(): Observable<LabelRef[]> {
-    return this.referenceApi.referenceLevelsGet(undefined, undefined, 200, 0).pipe(
+  /** Class levels for the level filter (`/reference/levels`), in school order. */
+  levels(): Observable<LevelOption[]> {
+    // The API caps a page at 100; every level fits in it.
+    return this.referenceApi.referenceLevelsGet(undefined, undefined, undefined, 100, 0).pipe(
       map((envelope) => {
-        const byCode = new Map<string, LabelRef>();
+        const byCode = new Map<string, LevelOption>();
         for (const l of unwrapData(envelope) ?? []) {
           const code = l.code ?? '';
           // Same level across systems/types: keep one entry per code.
           if (code && code !== 'other' && !byCode.has(code)) {
-            byCode.set(code, { id: String(l.id ?? ''), code, label: l.label ?? code });
+            byCode.set(code, {
+              id: String(l.id ?? ''),
+              code,
+              label: l.label ?? code,
+              cycle: isCycle(l.cycle) ? l.cycle : null,
+              system: l.school_system === 'francophone' || l.school_system === 'anglophone' ? l.school_system : null,
+            });
           }
         }
         return [...byCode.values()];

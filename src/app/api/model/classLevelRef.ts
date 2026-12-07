@@ -15,5 +15,19 @@ export interface ClassLevelRefDto {
     label?: string;
     school_system?: string;
     education_type?: string;
+    /**
+     * Stage of schooling; \"any\" is the \"other\" level, valid in every cycle.
+     */
+    cycle?: ClassLevelRefDto.CycleEnum;
 }
+export namespace ClassLevelRefDto {
+    export const CycleEnum = {
+        Nursery: 'nursery',
+        Primary: 'primary',
+        Secondary: 'secondary',
+        Any: 'any'
+    } as const;
+    export type CycleEnum = typeof CycleEnum[keyof typeof CycleEnum];
+}
+
 

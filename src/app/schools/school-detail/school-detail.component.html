@@ -57,6 +57,9 @@
             <p class="detail-list__value">
               <mat-chip-set>
                 <mat-chip>{{ schoolSystemI18n[s.schoolSystem] | translate }}</mat-chip>
+                @for (cycle of s.cycles; track cycle) {
+                  <mat-chip>{{ 'CYCLES.' + cycle | translate }}</mat-chip>
+                }
               </mat-chip-set>
             </p>
           </div>
@@ -153,9 +156,12 @@
       <app-school-document-requirements-panel [schoolId]="s.id" />
     </mat-card>
 
-    <mat-card appearance="outlined" class="page-card">
-      <app-school-matricule-verification-panel [schoolId]="s.id" [school]="s" />
-    </mat-card>
+    <!-- Returning students pay directly with their matricule: a secondary-school setting. -->
+    @if (teachesSecondary(s.cycles)) {
+      <mat-card appearance="outlined" class="page-card">
+        <app-school-matricule-verification-panel [schoolId]="s.id" [school]="s" />
+      </mat-card>
+    }
 
     @if (canViewPaymentSettings(s.id)) {
       <app-payment-settings-panel [schoolId]="s.id" (saved)="channels.reload()" />

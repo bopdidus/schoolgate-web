@@ -210,16 +210,17 @@ export class ReferenceService extends BaseService {
      * @endpoint get /reference/levels
      * @param schoolSystem 
      * @param educationType 
+     * @param cycle Keeps the levels of one cycle (the \&quot;other\&quot; level is always included).
      * @param limit 
      * @param offset 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ClassLevelListEnvelopeDto>;
-    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClassLevelListEnvelopeDto>>;
-    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClassLevelListEnvelopeDto>>;
-    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', cycle?: 'nursery' | 'primary' | 'secondary', limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ClassLevelListEnvelopeDto>;
+    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', cycle?: 'nursery' | 'primary' | 'secondary', limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClassLevelListEnvelopeDto>>;
+    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', cycle?: 'nursery' | 'primary' | 'secondary', limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClassLevelListEnvelopeDto>>;
+    public referenceLevelsGet(schoolSystem?: 'francophone' | 'anglophone', educationType?: 'general' | 'technical' | 'vocational', cycle?: 'nursery' | 'primary' | 'secondary', limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -236,6 +237,15 @@ export class ReferenceService extends BaseService {
             localVarQueryParameters,
             'education_type',
             <any>educationType,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'cycle',
+            <any>cycle,
             QueryParamStyle.Form,
             true,
         );

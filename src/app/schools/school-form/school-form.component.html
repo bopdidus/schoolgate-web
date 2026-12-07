@@ -1,15 +1,32 @@
-<app-page-header [title]="isEdit() ? 'SCHOOLS.EDIT' : 'SCHOOLS.NEW'" />
+<app-page-header [title]="kind() + (isEdit() ? '.EDIT' : '.NEW')" />
 
 <form [formGroup]="form" class="page-stack">
 
   <mat-card appearance="outlined">
     <mat-card-header>
-      <mat-card-title>{{ 'SCHOOLS.TITLE' | translate }}</mat-card-title>
+      <mat-card-title>{{ 'CYCLES.PICK_LABEL' | translate }}</mat-card-title>
+      <mat-card-subtitle>{{ 'CYCLES.PICK_HINT' | translate }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-chip-listbox formControlName="cycles" multiple [attr.aria-label]="'CYCLES.PICK_LABEL' | translate">
+        @for (cycle of cycleOptions; track cycle) {
+          <mat-chip-option [value]="cycle">{{ 'CYCLES.' + cycle | translate }}</mat-chip-option>
+        }
+      </mat-chip-listbox>
+      @if (form.controls.cycles.invalid && form.controls.cycles.touched) {
+        <mat-error class="cycles-error">{{ 'CYCLES.PICK_REQUIRED' | translate }}</mat-error>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>{{ kind() + '.DETAILS' | translate }}</mat-card-title>
     </mat-card-header>
     <mat-card-content>
       <div class="form-grid">
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'SCHOOLS.NAME' | translate }}</mat-label>
+          <mat-label>{{ kind() + '.NAME' | translate }}</mat-label>
           <input matInput formControlName="name" />
           @if (form.controls.name.invalid && form.controls.name.touched) {
             <mat-error>{{ 'COMMON.REQUIRED' | translate }}</mat-error>

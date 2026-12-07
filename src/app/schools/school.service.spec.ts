@@ -41,7 +41,7 @@ describe('SchoolService', () => {
       }) as never,
     );
     service.getAll({ search: 'lyc', status: 'pending', page: 1, pageSize: 10 }).subscribe((page) => {
-      expect(api.schoolsGet).toHaveBeenCalledWith('lyc', 'pending', undefined, undefined, undefined, 10, 0);
+      expect(api.schoolsGet).toHaveBeenCalledWith('lyc', 'pending', undefined, undefined, undefined, undefined, 10, 0);
       expect(page.data[0]).toEqual(
         jasmine.objectContaining({ id: '3', city: 'Douala', cityId: 2, phone: '233 42 00 00', status: 'pending', schoolSystem: 'bilingual' }),
       );

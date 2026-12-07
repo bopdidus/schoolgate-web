@@ -34,9 +34,21 @@
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <fieldset class="register-section" formGroupName="school">
           <legend>{{ 'REGISTER.SCHOOL_SECTION' | translate }}</legend>
+          <div class="register-cycles">
+            <span class="register-cycles__label">{{ 'CYCLES.PICK_LABEL' | translate }}</span>
+            <mat-chip-listbox formControlName="cycles" multiple [attr.aria-label]="'CYCLES.PICK_LABEL' | translate">
+              @for (cycle of cycleOptions; track cycle) {
+                <mat-chip-option [value]="cycle">{{ 'CYCLES.' + cycle | translate }}</mat-chip-option>
+              }
+            </mat-chip-listbox>
+            <span class="text-muted register-cycles__hint">{{ 'CYCLES.PICK_HINT' | translate }}</span>
+            @if (form.controls.school.controls.cycles.invalid && form.controls.school.controls.cycles.touched) {
+              <mat-error>{{ 'CYCLES.PICK_REQUIRED' | translate }}</mat-error>
+            }
+          </div>
           <div class="register-grid">
             <mat-form-field appearance="outline" class="span-2">
-              <mat-label>{{ 'SCHOOLS.NAME' | translate }}</mat-label>
+              <mat-label>{{ kind() + '.NAME' | translate }}</mat-label>
               <input matInput formControlName="name" autocomplete="organization" />
               @if (form.controls.school.controls.name.hasError('required')) {
                 <mat-error>{{ 'COMMON.REQUIRED' | translate }}</mat-error>

@@ -51,6 +51,10 @@ export interface SchoolDto {
      * Whether a roster file has been uploaded for matricule_verification_mode \"file\".
      */
     matricule_verification_roster_uploaded?: boolean;
+    /**
+     * Cycles the school teaches, in school order, declared when it was created.
+     */
+    cycles?: Array<SchoolDto.CyclesEnum>;
     school_classes?: Array<SchoolClassDto>;
 }
 export namespace SchoolDto {
@@ -66,6 +70,12 @@ export namespace SchoolDto {
         Api: 'api'
     } as const;
     export type MatriculeVerificationModeEnum = typeof MatriculeVerificationModeEnum[keyof typeof MatriculeVerificationModeEnum];
+    export const CyclesEnum = {
+        Nursery: 'nursery',
+        Primary: 'primary',
+        Secondary: 'secondary'
+    } as const;
+    export type CyclesEnum = typeof CyclesEnum[keyof typeof CyclesEnum];
 }
 
 

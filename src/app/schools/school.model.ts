@@ -1,4 +1,5 @@
 import {
+  Cycle,
   EducationSystem,
   EducationType,
   SchoolStatus,
@@ -57,6 +58,8 @@ export interface School {
   email: string;
   status: SchoolStatus;
   schoolSystem: SchoolSystem;
+  /** Cycles taught, in school order. They shape the class form and the settings. */
+  cycles: Cycle[];
   /**
    * Current academic year from the Cameroon calendar (Sept → Aug), e.g. `2025-2026`.
    * Read-only — derived by the backend, never edited in the form.
@@ -86,6 +89,8 @@ export interface CreateSchoolRequest {
   email: string;
   status: SchoolStatus;
   system: SchoolSystem;
+  /** At least one on creation; empty on update keeps the current cycles. */
+  cycles: Cycle[];
   reviewDeadlineDays?: number;
   paymentDeadlineDays?: number;
   enrollmentDeadline?: string | null;

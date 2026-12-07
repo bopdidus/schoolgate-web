@@ -1,3 +1,4 @@
+import { isCycle } from '../../shared/models/common.model';
 import {
   DocumentChecklistItemDto,
   DocumentRequirementDto,
@@ -69,6 +70,7 @@ export function mapSchool(dto: SchoolDto): ParentSchool {
     reviewDeadlineDays: dto.review_deadline_days,
     paymentDeadlineDays: dto.payment_deadline_days,
     allowsDirectPayment: dto.allow_direct_payment_for_returning_students ?? false,
+    cycles: (dto.cycles ?? []).filter(isCycle),
     classes: (dto.school_classes ?? []).map(mapOffering),
   };
 }

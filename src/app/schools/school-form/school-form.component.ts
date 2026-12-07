@@ -1,4 +1,6 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatChipsModule } from '@angular/material/chips';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,7 +18,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { NotificationService } from '../../core/services/notification.service';
 import { HasUnsavedChanges } from '../../core/guards/unsaved-changes.guard';
 import { CreateSchoolRequest, School, UpdateSchoolRequest } from '../school.model';
-import { SchoolStatus, SchoolSystem } from '../../shared/models/common.model';
+import { Cycle, CYCLES, schoolKind, SchoolStatus, SchoolSystem } from '../../shared/models/common.model';
 import {
   SCHOOL_SYSTEM_I18N,
   SCHOOL_SYSTEMS,
@@ -36,6 +38,7 @@ import { CityAutocompleteComponent } from '../../shared/components/city-autocomp
     MatIconModule,
     MatDividerModule,
     MatCardModule,
+    MatChipsModule,
     MatDatepickerModule,
     MatNativeDateModule,
     TranslateModule,
@@ -69,11 +72,18 @@ export class SchoolFormComponent implements OnInit, HasUnsavedChanges {
     email: ['', [Validators.required, Validators.email]],
     status: ['active' as SchoolStatus, Validators.required],
     system: ['francophone' as SchoolSystem, Validators.required],
+    // What the school teaches drives the rest: class form, documents, settings.
+    cycles: [[] as Cycle[], Validators.required],
     // Two distinct delays: answering a request vs paying after acceptance.
     reviewDeadlineDays: [7, [Validators.required, Validators.min(1), Validators.max(30)]],
     paymentDeadlineDays: [7, [Validators.required, Validators.min(1), Validators.max(90)]],
     enrollmentDeadline: [null as Date | null],
   });
+
+  readonly cycleOptions = CYCLES;
+  private readonly cycles = toSignal(this.form.controls.cycles.valueChanges, { initialValue: [] as Cycle[] });
+  /** "SCHOOL_KIND.SCHOOL" (nursery/primary only) or "SCHOOL_KIND.ESTABLISHMENT". */
+  readonly kind = computed(() => 'SCHOOL_KIND.' + schoolKind(this.cycles()));
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -112,6 +122,7 @@ export class SchoolFormComponent implements OnInit, HasUnsavedChanges {
       email: raw.email,
       status: raw.status,
       system: raw.system,
+      cycles: raw.cycles,
       reviewDeadlineDays: raw.reviewDeadlineDays,
       paymentDeadlineDays: raw.paymentDeadlineDays,
       enrollmentDeadline: raw.enrollmentDeadline ? raw.enrollmentDeadline.toISOString() : null,
@@ -147,6 +158,7 @@ export class SchoolFormComponent implements OnInit, HasUnsavedChanges {
       email: school.email,
       status: school.status,
       system: school.schoolSystem,
+      cycles: school.cycles,
       reviewDeadlineDays: school.reviewDeadlineDays ?? 7,
       paymentDeadlineDays: school.paymentDeadlineDays ?? 7,
       enrollmentDeadline: school.enrollmentDeadline ? new Date(school.enrollmentDeadline) : null,

@@ -10,6 +10,31 @@ export const BACK_OFFICE_ROLES: UserRole[] = ['admin', 'school_admin', 'school_e
 
 /** Francophone (6ème, 5ème…) vs Anglo-Saxon / Anglophone (Form 1, Form 2…). */
 export type EducationSystem = 'francophone' | 'anglophone';
+
+/** Stage of schooling. A school's cycles come from the levels of its classes. */
+export type Cycle = 'nursery' | 'primary' | 'secondary';
+export const CYCLES: readonly Cycle[] = ['nursery', 'primary', 'secondary'];
+
+export function isCycle(value: unknown): value is Cycle {
+  return value === 'nursery' || value === 'primary' || value === 'secondary';
+}
+
+/**
+ * Whether a school with these cycles has secondary classes: technical and
+ * vocational streams, specialties and the matricule check only exist there.
+ */
+export function teachesSecondary(cycles: readonly Cycle[]): boolean {
+  return cycles.includes('secondary');
+}
+
+/**
+ * Translation key suffix for what the school is called: an "école" for
+ * nursery and primary only, an "établissement" as soon as it has secondary
+ * classes (or before its cycles are known).
+ */
+export function schoolKind(cycles: readonly Cycle[]): 'SCHOOL' | 'ESTABLISHMENT' {
+  return cycles.length > 0 && !teachesSecondary(cycles) ? 'SCHOOL' : 'ESTABLISHMENT';
+}
 export type SchoolSystem = EducationSystem | 'bilingual';
 export type EducationType = 'general' | 'technical' | 'vocational';
 

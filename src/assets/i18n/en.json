@@ -157,6 +157,30 @@
     "PENDING_SCHOOLS": "Schools to validate",
     "PENDING_SCHOOLS_HINT": "Self-registered"
   },
+  "CYCLES": {
+    "nursery": "Nursery",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "LABEL": "Cycle",
+    "ALL": "All cycles",
+    "PICK_LABEL": "Cycles taught",
+    "PICK_HINT": "Tick every cycle offered (several for a school group). The class form, the documents asked for and the settings follow this choice.",
+    "PICK_REQUIRED": "Choose at least one cycle."
+  },
+  "SCHOOL_KIND": {
+    "SCHOOL": {
+      "NEW": "New school",
+      "EDIT": "Edit school",
+      "NAME": "School name",
+      "DETAILS": "The school"
+    },
+    "ESTABLISHMENT": {
+      "NEW": "New school",
+      "EDIT": "Edit school",
+      "NAME": "School name",
+      "DETAILS": "The school"
+    }
+  },
   "EDUCATION": {
     "FRANCOPHONE": "Francophone",
     "ANGLOPHONE": "Anglo-Saxon (Anglophone)",
@@ -562,7 +586,7 @@
   },
   "PARENT": {
     "SCHOOLS_TITLE": "Find a school",
-    "SCHOOLS_SUBTITLE": "Available seats in secondary schools across Cameroon.",
+    "SCHOOLS_SUBTITLE": "Available seats in nursery, primary and secondary schools across Cameroon.",
     "SEARCH_SCHOOL": "School name",
     "LEVEL": "Class",
     "SYSTEM": "System",

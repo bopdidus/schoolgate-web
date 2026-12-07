@@ -1,6 +1,7 @@
-import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatChipsModule } from '@angular/material/chips';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -12,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateModule } from '@ngx-translate/core';
 import { RegisterService, SchoolRegistrationResult } from './register.service';
-import { SchoolSystem } from '../shared/models/common.model';
+import { Cycle, CYCLES, schoolKind, SchoolSystem } from '../shared/models/common.model';
 import { SCHOOL_SYSTEMS, SCHOOL_SYSTEM_I18N } from '../shared/constants/education-system.constants';
 import { matchesControl } from '../shared/validators/matches-control.validator';
 import { BrandLogoComponent } from '../shared/components/brand-logo/brand-logo.component';
@@ -31,6 +32,7 @@ export const MIN_PASSWORD_LENGTH = 8;
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatChipsModule,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
@@ -60,6 +62,7 @@ export class RegisterComponent {
       name: ['', Validators.required],
       cityId: this.fb.control<number | null>(null, Validators.required),
       system: ['francophone' as SchoolSystem, Validators.required],
+      cycles: [[] as Cycle[], Validators.required],
       address: [''],
       phone: [''],
       email: ['', Validators.email],
@@ -73,6 +76,13 @@ export class RegisterComponent {
       confirmPassword: ['', [Validators.required, matchesControl('password')]],
     }),
   });
+
+  readonly cycleOptions = CYCLES;
+  private readonly cycles = toSignal(this.form.controls.school.controls.cycles.valueChanges, {
+    initialValue: [] as Cycle[],
+  });
+  /** Wording follows what the school teaches: "école" or "établissement". */
+  readonly kind = computed(() => 'SCHOOL_KIND.' + schoolKind(this.cycles()));
 
   constructor() {
     const admin = this.form.controls.admin.controls;

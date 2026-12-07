@@ -8,7 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SchoolService } from '../school.service';
 import { School, SchoolClass } from '../school.model';
 import { EDUCATION_SYSTEM_I18N, EDUCATION_TYPE_BADGE, EDUCATION_TYPE_I18N, SCHOOL_SYSTEM_I18N } from '../../shared/constants/education-system.constants';
-import { EducationType } from '../../shared/models/common.model';
+import { EducationType, teachesSecondary } from '../../shared/models/common.model';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 import { SkeletonTableComponent } from '../../shared/components/skeleton-table/skeleton-table.component';
@@ -51,6 +51,7 @@ import { SchoolMatriculeVerificationPanelComponent } from '../school-matricule-v
   styleUrl: './school-detail.component.scss',
 })
 export class SchoolDetailComponent implements OnInit {
+  readonly teachesSecondary = teachesSecondary;
   private readonly route = inject(ActivatedRoute);
   private readonly schoolService = inject(SchoolService);
   private readonly abilities = inject(AbilityService);

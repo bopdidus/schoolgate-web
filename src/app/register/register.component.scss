@@ -136,3 +136,18 @@
   background: var(--sem-warning-bg);
   color: var(--sem-warning);
 }
+
+.register-cycles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.register-cycles__label {
+  font-weight: 500;
+}
+
+.register-cycles__hint {
+  font-size: var(--mat-sys-body-small-size, 12px);
+}

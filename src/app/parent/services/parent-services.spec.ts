@@ -91,15 +91,24 @@ describe('Parent services', () => {
     it('searches schools with the filters and keeps one level per code', () => {
       schools.schoolsGet.and.returnValue(of({ data: [{ id: 3, name: 'Lycée X' }], meta: { total: 30 } }) as never);
       reference.referenceLevelsGet.and.returnValue(
-        of({ data: [{ id: 1, code: '6E', label: '6ème' }, { id: 2, code: '6E', label: 'Sixième' }, { id: 9, code: 'other', label: 'Autre' }] }) as never,
+        of({
+          data: [
+            { id: 1, code: '6E', label: '6ème', cycle: 'secondary', school_system: 'francophone' },
+            { id: 2, code: '6E', label: 'Sixième' },
+            { id: 9, code: 'other', label: 'Autre' },
+          ],
+        }) as never,
       );
       const service = TestBed.inject(ParentSchoolsService);
-      service.search({ q: ' lycée ', cityId: 4, system: 'francophone', page: 2 }).subscribe((page) => {
+      service.search({ q: ' lycée ', cityId: 4, cycle: 'primary', system: 'francophone', page: 2 }).subscribe((page) => {
         expect(page.total).toBe(30);
         expect(page.items[0].name).toBe('Lycée X');
       });
-      expect(schools.schoolsGet).toHaveBeenCalledWith('lycée', undefined, 4, undefined, 'francophone', 12, 12);
-      service.levels().subscribe((levels) => expect(levels).toEqual([{ id: '1', code: '6E', label: '6ème' }]));
+      expect(schools.schoolsGet).toHaveBeenCalledWith('lycée', undefined, 4, undefined, 'primary', 'francophone', 12, 12);
+      service.levels().subscribe((levels) =>
+        expect(levels).toEqual([{ id: '1', code: '6E', label: '6ème', cycle: 'secondary', system: 'francophone' }]),
+      );
+      expect(reference.referenceLevelsGet).toHaveBeenCalledWith(undefined, undefined, undefined, 100, 0);
     });
   });
 

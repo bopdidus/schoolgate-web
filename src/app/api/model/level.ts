@@ -13,6 +13,17 @@ export interface LevelDto {
     id?: number;
     code?: string;
     label?: string;
+    cycle?: LevelDto.CycleEnum;
     other_label?: string;
 }
+export namespace LevelDto {
+    export const CycleEnum = {
+        Nursery: 'nursery',
+        Primary: 'primary',
+        Secondary: 'secondary',
+        Any: 'any'
+    } as const;
+    export type CycleEnum = typeof CycleEnum[keyof typeof CycleEnum];
+}
+
 

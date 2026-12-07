@@ -18,7 +18,8 @@ import { ErrorStateComponent } from '../../shared/components/error-state/error-s
 import { SkeletonTableComponent } from '../../shared/components/skeleton-table/skeleton-table.component';
 import { CityAutocompleteComponent } from '../../shared/components/city-autocomplete/city-autocomplete.component';
 import { CentsPipe } from '../shared/cents.pipe';
-import { LabelRef, ParentSchool } from '../domain/models';
+import { Cycle, CYCLES } from '../../shared/models/common.model';
+import { LevelOption, ParentSchool } from '../domain/models';
 import { ParentSchoolsService } from '../services/parent-schools.service';
 
 type SchoolSort = 'name' | 'seats' | 'tuition';
@@ -76,12 +77,24 @@ export class SchoolSearchComponent implements OnInit {
   readonly filters = this.fb.nonNullable.group({
     q: [''],
     cityId: this.fb.control<number | null>(null),
+    cycle: ['' as '' | Cycle],
     levelCode: [''],
     system: ['' as '' | 'francophone' | 'anglophone'],
     sort: ['name' as SchoolSort],
   });
 
-  readonly levels = signal<LabelRef[]>([]);
+  readonly cycles = CYCLES;
+  readonly levels = signal<LevelOption[]>([]);
+  private readonly cycleValue = signal<'' | Cycle>('');
+  private readonly systemValue = signal<'' | 'francophone' | 'anglophone'>('');
+  /** The level filter only offers levels of the chosen cycle and system. */
+  readonly visibleLevels = computed(() =>
+    this.levels().filter(
+      (l) =>
+        (!this.cycleValue() || l.cycle === this.cycleValue()) &&
+        (!this.systemValue() || !l.system || l.system === this.systemValue()),
+    ),
+  );
   readonly loading = signal(true);
   readonly failed = signal(false);
   readonly schools = signal<ParentSchool[]>([]);
@@ -111,13 +124,32 @@ export class SchoolSearchComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((s) => this.sort.set(s));
 
+    // A level outside the chosen cycle or system would match no school: drop it.
+    this.filters.controls.cycle.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((c) => {
+        this.cycleValue.set(c);
+        this.dropHiddenLevel();
+      });
+    this.filters.controls.system.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((s) => {
+        this.systemValue.set(s);
+        this.dropHiddenLevel();
+      });
+
     this.filters.valueChanges
       .pipe(
         startWith(this.filters.getRawValue()),
         debounceTime(300),
         // Sorting alone does not need a new request.
         distinctUntilChanged(
-          (a, b) => a.q === b.q && a.cityId === b.cityId && a.levelCode === b.levelCode && a.system === b.system,
+          (a, b) =>
+            a.q === b.q &&
+            a.cityId === b.cityId &&
+            a.cycle === b.cycle &&
+            a.levelCode === b.levelCode &&
+            a.system === b.system,
         ),
         tap(() => this.page.set(0)),
         takeUntilDestroyed(this.destroyRef),
@@ -138,6 +170,7 @@ export class SchoolSearchComponent implements OnInit {
       .search({
         q: v.q,
         cityId: v.cityId ?? undefined,
+        cycle: v.cycle || undefined,
         levelCode: v.levelCode,
         system: v.system || undefined,
         page: this.page() + 1,
@@ -159,7 +192,14 @@ export class SchoolSearchComponent implements OnInit {
   }
 
   resetFilters(): void {
-    this.filters.reset({ q: '', cityId: null, levelCode: '', system: '', sort: 'name' });
+    this.filters.reset({ q: '', cityId: null, cycle: '', levelCode: '', system: '', sort: 'name' });
+  }
+
+  private dropHiddenLevel(): void {
+    const code = this.filters.controls.levelCode.value;
+    if (code && !this.visibleLevels().some((l) => l.code === code)) {
+      this.filters.controls.levelCode.setValue('');
+    }
   }
 
   readonly pageSize = PAGE_SIZE;

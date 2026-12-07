@@ -15,6 +15,7 @@ import {
 import {
   PaginatedResponse,
   EducationSystem,
+  isCycle,
   EducationType,
   SchoolSystem,
 } from '../shared/models/common.model';
@@ -56,7 +57,7 @@ export class SchoolService {
     const pageSize = filters.pageSize ?? 10;
     const { limit, offset } = pageToOffset(page, pageSize);
     return this.schoolsApi
-      .schoolsGet(filters.search || undefined, filters.status || undefined, undefined, undefined, undefined, limit, offset)
+      .schoolsGet(filters.search || undefined, filters.status || undefined, undefined, undefined, undefined, undefined, limit, offset)
       .pipe(
       map((envelope) => {
         const rows = unwrapData(envelope) ?? [];
@@ -344,6 +345,7 @@ export class SchoolService {
       email: String(dto.email ?? ''),
       status: (dto.status as School['status']) ?? 'active',
       schoolSystem,
+      cycles: (dto.cycles ?? []).filter(isCycle),
       // Backend-derived Cameroon academic year (Sept→Aug); never written by the form.
       academicYear: dto.academic_year || raw.academicYear || undefined,
       reviewDeadlineDays: dto.review_deadline_days ?? undefined,
@@ -446,6 +448,7 @@ export class SchoolService {
       // an omitted status keeps the current one.
       status: data.status === 'pending' ? undefined : (data.status as SchoolRequestDto.StatusEnum),
       system: data.system as SchoolRequestDto.SystemEnum,
+      cycles: data.cycles.length ? data.cycles : undefined,
       review_deadline_days: data.reviewDeadlineDays,
       payment_deadline_days: data.paymentDeadlineDays,
       enrollment_deadline: data.enrollmentDeadline

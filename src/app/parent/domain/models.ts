@@ -1,3 +1,5 @@
+import { Cycle } from '../../shared/models/common.model';
+
 /**
  * Parent-space models. Amounts are kept in XAF cents, exactly as the API sends
  * them, so the payment rules below compute on the same integers as the API;
@@ -89,6 +91,12 @@ export interface LabelRef {
   label: string;
 }
 
+/** A class level offered in the level filter, with its cycle and system. */
+export interface LevelOption extends LabelRef {
+  cycle: Cycle | null;
+  system: 'francophone' | 'anglophone' | null;
+}
+
 /** A school as a parent browses it, with its classes. */
 export interface ParentSchool {
   id: string;
@@ -105,6 +113,8 @@ export interface ParentSchool {
   paymentDeadlineDays?: number;
   /** Returning students may skip the review with their matricule. */
   allowsDirectPayment: boolean;
+  /** Cycles taught, in school order (nursery, primary, secondary). */
+  cycles: Cycle[];
   classes: ClassOffering[];
 }
 

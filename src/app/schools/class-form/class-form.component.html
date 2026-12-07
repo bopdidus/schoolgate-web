@@ -112,14 +112,16 @@
               </mat-select>
             </mat-form-field>
           }
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'EDUCATION.TYPE' | translate }}</mat-label>
-            <mat-select formControlName="educationType" (selectionChange)="onEducationTypeChange($event.value)">
-              @for (type of educationTypeOptions; track type) {
-                <mat-option [value]="type">{{ educationTypeI18n[type] | translate }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+          @if (showsEducationType()) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'EDUCATION.TYPE' | translate }}</mat-label>
+              <mat-select formControlName="educationType" (selectionChange)="onEducationTypeChange($event.value)">
+                @for (type of educationTypeOptions; track type) {
+                  <mat-option [value]="type">{{ educationTypeI18n[type] | translate }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
           @if (isSpecialtyRequired()) {
             <mat-form-field appearance="outline">
               <mat-label>{{ 'EDUCATION.SPECIALTY' | translate }}</mat-label>
@@ -140,8 +142,18 @@
           <mat-form-field appearance="outline">
             <mat-label>{{ 'EDUCATION.LEVEL' | translate }}</mat-label>
             <mat-select formControlName="levelId">
-              @for (level of levels(); track level.id) {
-                <mat-option [value]="level.id">{{ level.label }}</mat-option>
+              @for (group of levelGroups(); track group.cycle) {
+                @if (group.cycle) {
+                  <mat-optgroup [label]="'CYCLES.' + group.cycle | translate">
+                    @for (level of group.levels; track level.id) {
+                      <mat-option [value]="level.id">{{ level.label }}</mat-option>
+                    }
+                  </mat-optgroup>
+                } @else {
+                  @for (level of group.levels; track level.id) {
+                    <mat-option [value]="level.id">{{ level.label }}</mat-option>
+                  }
+                }
               }
             </mat-select>
           </mat-form-field>

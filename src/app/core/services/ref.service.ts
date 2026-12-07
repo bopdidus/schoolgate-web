@@ -7,7 +7,7 @@ import {
   ReferenceService,
   SpecialtyRefDto,
 } from '../../api';
-import { EducationSystem, EducationType } from '../../shared/models/common.model';
+import { Cycle, CYCLES, EducationSystem, EducationType } from '../../shared/models/common.model';
 import { unwrapData } from '../utils/openapi-helpers';
 
 export interface RefSpecialty {
@@ -22,6 +22,27 @@ export interface RefLevel {
   label: string;
   system: EducationSystem;
   educationType: EducationType;
+  /** Null for the "other" level, which fits every cycle. */
+  cycle: Cycle | null;
+}
+
+export interface LevelGroup {
+  /** Null for the levels that belong to no cycle ("other"). */
+  cycle: Cycle | null;
+  levels: RefLevel[];
+}
+
+/**
+ * Groups levels by cycle in school order (nursery, primary, secondary), the
+ * levels without a cycle last. Empty groups are left out; order within a
+ * group is kept (the API already sorts levels).
+ */
+export function groupLevelsByCycle(levels: RefLevel[]): LevelGroup[] {
+  const groups: LevelGroup[] = [...CYCLES, null].map((cycle) => ({
+    cycle,
+    levels: levels.filter((l) => l.cycle === cycle),
+  }));
+  return groups.filter((g) => g.levels.length > 0);
 }
 
 /** City from `/reference/cities` — used for searchable city dropdowns. */
@@ -69,7 +90,8 @@ export class RefService {
     const educationType =
       type === 'technical' || type === 'vocational' ? type : 'general';
     return this.referenceApi
-      .referenceLevelsGet(system, educationType)
+      // Every level of the system fits in one page (the API caps a page at 100).
+      .referenceLevelsGet(system, educationType, undefined, 100, 0)
       .pipe(
         map((envelope) =>
           unwrapData(envelope).map((row) => this.mapLevel(row, system, type)),
@@ -113,6 +135,7 @@ export class RefService {
       label: String(dto.label ?? ''),
       system,
       educationType,
+      cycle: dto.cycle === 'nursery' || dto.cycle === 'primary' || dto.cycle === 'secondary' ? dto.cycle : null,
     };
   }
 

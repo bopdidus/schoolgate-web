@@ -13,6 +13,10 @@ export interface SchoolRegistrationRequestSchoolDto {
     name: string;
     city_id: number;
     system?: SchoolRegistrationRequestSchoolDto.SystemEnum;
+    /**
+     * Cycles the school teaches (at least one).
+     */
+    cycles: Array<SchoolRegistrationRequestSchoolDto.CyclesEnum>;
     address?: string;
     phone?: string;
     email?: string;
@@ -24,6 +28,12 @@ export namespace SchoolRegistrationRequestSchoolDto {
         Bilingual: 'bilingual'
     } as const;
     export type SystemEnum = typeof SystemEnum[keyof typeof SystemEnum];
+    export const CyclesEnum = {
+        Nursery: 'nursery',
+        Primary: 'primary',
+        Secondary: 'secondary'
+    } as const;
+    export type CyclesEnum = typeof CyclesEnum[keyof typeof CyclesEnum];
 }
 
 

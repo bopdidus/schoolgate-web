@@ -30,6 +30,7 @@ describe('RegisterComponent', () => {
         name: 'Lycée de Test',
         cityId: 1,
         system: 'bilingual',
+        cycles: ['primary', 'secondary'],
         address: '',
         phone: '',
         email: '',
@@ -57,6 +58,20 @@ describe('RegisterComponent', () => {
 
     expect(registerService.register).not.toHaveBeenCalled();
     expect(component().form.controls.school.controls.name.touched).toBeTrue();
+  });
+
+  it('requires at least one cycle and words the form after them', () => {
+    fillValidForm();
+    const cycles = component().form.controls.school.controls.cycles;
+    cycles.setValue([]);
+    component().submit();
+    expect(registerService.register).not.toHaveBeenCalled();
+    expect(cycles.hasError('required')).toBeTrue();
+
+    cycles.setValue(['nursery', 'primary']);
+    expect(component().kind()).toBe('SCHOOL_KIND.SCHOOL');
+    cycles.setValue(['primary', 'secondary']);
+    expect(component().kind()).toBe('SCHOOL_KIND.ESTABLISHMENT');
   });
 
   it('refuses a confirmation that differs from the password', () => {

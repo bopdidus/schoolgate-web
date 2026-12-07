@@ -21,6 +21,10 @@ export interface SchoolRequestDto {
     status?: SchoolRequestDto.StatusEnum;
     system?: SchoolRequestDto.SystemEnum;
     /**
+     * Cycles the school teaches. Required on creation; on update an empty or missing list keeps the current cycles. They limit the levels its classes may use and set its default document list.
+     */
+    cycles?: Array<SchoolRequestDto.CyclesEnum>;
+    /**
      * Days the school has to answer a pending request before auto-rejection
      */
     review_deadline_days?: number;
@@ -45,6 +49,12 @@ export namespace SchoolRequestDto {
         Bilingual: 'bilingual'
     } as const;
     export type SystemEnum = typeof SystemEnum[keyof typeof SystemEnum];
+    export const CyclesEnum = {
+        Nursery: 'nursery',
+        Primary: 'primary',
+        Secondary: 'secondary'
+    } as const;
+    export type CyclesEnum = typeof CyclesEnum[keyof typeof CyclesEnum];
 }
 
 

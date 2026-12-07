@@ -3,6 +3,7 @@ import {
   inject,
   OnInit,
   signal,
+  computed,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
 } from '@angular/core';
@@ -34,7 +35,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { NotificationService } from '../../core/services/notification.service';
 import { HasUnsavedChanges } from '../../core/guards/unsaved-changes.guard';
 import { School, SchoolClass } from '../school.model';
-import { EducationSystem, EducationType } from '../../shared/models/common.model';
+import { Cycle, EducationSystem, EducationType, teachesSecondary } from '../../shared/models/common.model';
 import {
   EDUCATION_SYSTEM_I18N,
   EDUCATION_TYPE_I18N,
@@ -44,7 +45,7 @@ import {
   validateFeesChronological,
   toUtcMidnightIso,
 } from '../school-form.validation';
-import { RefLevel, RefService, RefSpecialty } from '../../core/services/ref.service';
+import { groupLevelsByCycle, RefLevel, RefService, RefSpecialty } from '../../core/services/ref.service';
 
 interface ClassRawValue {
   system: EducationSystem;
@@ -125,6 +126,8 @@ export class ClassFormComponent implements OnInit, HasUnsavedChanges {
   readonly educationSystemI18n = EDUCATION_SYSTEM_I18N;
   readonly specialties = signal<RefSpecialty[]>([]);
   readonly levels = signal<RefLevel[]>([]);
+  /** Levels grouped by cycle in school order; the "other" level (no cycle) last, ungrouped. */
+  readonly levelGroups = computed(() => groupLevelsByCycle(this.levels()));
   readonly isBilingual = signal(false);
 
   readonly csvRows = signal<ClassCsvRowResult[]>([]);
@@ -133,12 +136,23 @@ export class ClassFormComponent implements OnInit, HasUnsavedChanges {
   readonly csvSummary = signal<{ success: number; failed: number } | null>(null);
 
   private school: School | null = null;
+  /** Cycles the school declared: they decide which levels and fields apply. */
+  readonly schoolCycles = signal<Cycle[]>([]);
+  /**
+   * Education type and specialty only exist in secondary: a nursery or
+   * primary school's classes are always general, so the fields are hidden.
+   */
+  readonly showsEducationType = computed(
+    () => teachesSecondary(this.schoolCycles()) || this.educationTypeIsNotGeneral(),
+  );
+  private readonly educationTypeValue = signal<EducationType>('general');
   private formDirty = false;
 
   readonly form = this.createClassGroup();
 
   ngOnInit(): void {
     this.refService.getSpecialties().subscribe((rows) => this.specialties.set(rows));
+    this.form.controls.educationType.valueChanges.subscribe((t) => this.educationTypeValue.set(t));
 
     const schoolId = this.route.snapshot.paramMap.get('id');
     const classId = this.route.snapshot.paramMap.get('classId');
@@ -156,6 +170,7 @@ export class ClassFormComponent implements OnInit, HasUnsavedChanges {
     this.schoolService.getById(schoolId).subscribe({
       next: (school) => {
         this.school = school;
+        this.schoolCycles.set(school.cycles);
         this.schoolName.set(school.name);
         this.isBilingual.set(school.schoolSystem === 'bilingual');
 
@@ -534,6 +549,10 @@ export class ClassFormComponent implements OnInit, HasUnsavedChanges {
       });
   }
 
+  private educationTypeIsNotGeneral(): boolean {
+    return this.educationTypeValue() !== 'general';
+  }
+
   private loadLevels(): void {
     const levelCtrl = this.form.controls.levelId;
     const type = this.form.controls.educationType.value;
@@ -544,7 +563,12 @@ export class ClassFormComponent implements OnInit, HasUnsavedChanges {
       this.levels.set([]);
       return;
     }
-    this.refService.getLevels(system, type).subscribe((rows) => {
+    this.refService.getLevels(system, type).subscribe((all) => {
+      // Only the school's cycles; the level an existing class already uses
+      // stays listed even if the school has since dropped its cycle.
+      const cycles = this.schoolCycles();
+      const current = levelCtrl.value;
+      const rows = all.filter((l) => !l.cycle || cycles.includes(l.cycle) || l.id === current);
       this.levels.set(rows);
       if (rows.length > 0) {
         levelCtrl.enable();

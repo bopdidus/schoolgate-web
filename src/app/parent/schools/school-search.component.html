@@ -10,10 +10,19 @@
       </mat-form-field>
       <app-city-autocomplete formControlName="cityId" />
       <mat-form-field appearance="outline">
+        <mat-label>{{ 'CYCLES.LABEL' | translate }}</mat-label>
+        <mat-select formControlName="cycle">
+          <mat-option value="">{{ 'CYCLES.ALL' | translate }}</mat-option>
+          @for (cycle of cycles; track cycle) {
+            <mat-option [value]="cycle">{{ 'CYCLES.' + cycle | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>{{ 'PARENT.LEVEL' | translate }}</mat-label>
         <mat-select formControlName="levelCode">
           <mat-option value="">{{ 'COMMON.ALL' | translate }}</mat-option>
-          @for (level of levels(); track level.code) {
+          @for (level of visibleLevels(); track level.code) {
             <mat-option [value]="level.code">{{ level.label }}</mat-option>
           }
         </mat-select>
@@ -63,6 +72,9 @@
           <mat-chip-set>
             @if (school.system) {
               <mat-chip>{{ ('PARENT.SYSTEM_' + school.system.toUpperCase()) | translate }}</mat-chip>
+            }
+            @for (cycle of school.cycles; track cycle) {
+              <mat-chip>{{ 'CYCLES.' + cycle | translate }}</mat-chip>
             }
             <mat-chip>{{ 'PARENT.CLASS_COUNT' | translate: { count: school.classes.length } }}</mat-chip>
           </mat-chip-set>

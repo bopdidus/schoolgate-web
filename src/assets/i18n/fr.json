@@ -157,6 +157,30 @@
     "PENDING_SCHOOLS": "Établissements à valider",
     "PENDING_SCHOOLS_HINT": "Inscrits eux-mêmes"
   },
+  "CYCLES": {
+    "nursery": "Maternelle",
+    "primary": "Primaire",
+    "secondary": "Secondaire",
+    "LABEL": "Cycle",
+    "ALL": "Tous les cycles",
+    "PICK_LABEL": "Cycles enseignés",
+    "PICK_HINT": "Cochez tous les cycles proposés (plusieurs pour un groupe scolaire). Le formulaire des classes, les pièces demandées et les réglages s'adaptent à ce choix.",
+    "PICK_REQUIRED": "Choisissez au moins un cycle."
+  },
+  "SCHOOL_KIND": {
+    "SCHOOL": {
+      "NEW": "Nouvelle école",
+      "EDIT": "Modifier l'école",
+      "NAME": "Nom de l'école",
+      "DETAILS": "L'école"
+    },
+    "ESTABLISHMENT": {
+      "NEW": "Nouvel établissement",
+      "EDIT": "Modifier l'établissement",
+      "NAME": "Nom de l'établissement",
+      "DETAILS": "L'établissement"
+    }
+  },
   "EDUCATION": {
     "FRANCOPHONE": "Francophone",
     "ANGLOPHONE": "Anglo-saxon (anglophone)",
@@ -561,7 +585,7 @@
   },
   "PARENT": {
     "SCHOOLS_TITLE": "Trouver une école",
-    "SCHOOLS_SUBTITLE": "Les places disponibles dans les établissements secondaires du Cameroun.",
+    "SCHOOLS_SUBTITLE": "Les places disponibles dans les écoles maternelles, primaires et secondaires du Cameroun.",
     "SEARCH_SCHOOL": "Nom de l'école",
     "LEVEL": "Classe",
     "SYSTEM": "Système",
